@@ -1,7 +1,7 @@
 //Imports 
 const express = require('express')
-
 const fileUpload = require("express-fileupload");
+const fs = require('fs');
 
 const app = express()
 const port = 3000
@@ -24,8 +24,20 @@ app.get("/", function (req, res) {
 });
 
 app.get('/:file', (req, res) => {
-  res.send('Hello World!')
+  const filePath = __dirname + "/uploads/" + req.params.file;
+  if (checkFileExists(filePath)) {
+    res.sendFile(filePath);
+  } else {
+    res.sendFile(__dirname + "/404.html");
+  }
+  
 })
+
+function checkFileExists(file) {
+  return fs.promises.access(file, fs.constants.F_OK)
+           .then(() => true)
+           .catch(() => false)
+}
 
 app.post('/:file', (req, res) => {
   if (req.files && Object.keys(req.files).length !== 0) {
@@ -40,10 +52,9 @@ app.post('/:file', (req, res) => {
     });
   } else {
       res.send("Falta poner uploadFile")
-  }
-  
-  
+  }  
 })
+
 
 
 app.listen(port, () => {
