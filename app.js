@@ -2,6 +2,9 @@
 const express = require('express')
 const fileUpload = require("express-fileupload");
 const fs = require('fs');
+const showdown  = require('showdown');
+
+var converter = new showdown.Converter();
 
 const app = express()
 const port = 3000
@@ -27,6 +30,10 @@ app.get("/404.html", (req, res) => {
   res.sendFile(__dirname + "/404.html");
 })
 
+app.get("/files.html", (req, res) => {
+  res.sendFile(__dirname + "/files.html");
+})
+
 app.get('/files', (req, res) => {
   const filePath = __dirname + "/uploads/";
   fs.readdir(filePath, (err, files) => {
@@ -43,18 +50,24 @@ app.get('/:file', async (req, res) => {
   const filePath = __dirname + "/uploads/" + req.params.file;
   console.log(req.query);
   if (!req.query.format) {
-    res.send("No se asigno un format")
-    console.log("No se asingo format")
+    res.send("Format should be: html or markdown")
     return
   }
 
    const exists = await checkFileExists(filePath)
 
   if (exists) {
-    console.log("Si existe")
-    res.sendFile(filePath);
+    if (req.query.format === "html") {
+      let text = await fs.readFileSync(filePath, "utf8");
+      html = converter.makeHtml(text);
+      res.send(html);
+    }
+    else if (req.query.format === "markdown") {
+      res.sendFile(filePath);
+    } else {
+      res.redirect("/404.html") //Should be a http status telling something about the query param
+    }
   } else {
-    console.log("No existe")
     res.redirect("/404.html")
   }
 })

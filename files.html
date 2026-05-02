@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uploaded Files</title>
+</head>
+<body>
+    <h1>Uploaded Files</h1>
+    <ul id="file-list"></ul>
+
+    <script>
+        // Fetch the file list from the API endpoint
+        fetch('/files')
+            .then(response => response.json())
+            .then(files => {
+                const list = document.getElementById('file-list');
+                files.forEach(file => {
+                    const li = document.createElement('li');
+                    
+                    // Link to view the file content as HTML
+                    const viewLink = document.createElement('a');
+                    viewLink.href = `/${file}?format=html`;
+                    viewLink.textContent = file;
+                    li.appendChild(viewLink);
+
+                    // Add a small space between the links
+                    li.appendChild(document.createTextNode('  '));
+
+                    // Link with download attribute to trigger a file download
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = `/${file}?format=markdown`;
+                    downloadLink.download = file;
+                    downloadLink.textContent = '📥'; // Download symbol
+                    downloadLink.title = 'Download raw file';
+                    downloadLink.style.textDecoration = 'none';
+                    li.appendChild(downloadLink);
+
+                    list.appendChild(li);
+                });
+            });
+    </script>
+    <br>
+    <a href="/">Back to Home</a>
+</body>
+</html>
